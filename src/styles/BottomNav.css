@@ -1,0 +1,54 @@
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-width: 600px;
+  margin: 0 auto;
+  border-radius: 1.5rem 1.5rem 0 0;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 0.75rem 0.5rem;
+  padding-bottom: env(safe-area-inset-bottom, 1rem); /* iPhone safe area */
+  z-index: 1000;
+  border-bottom: none;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--text-muted);
+  position: relative;
+}
+
+.nav-icon-wrapper {
+  padding: 0.5rem;
+  border-radius: 1rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-item.active .nav-icon-wrapper {
+  background: var(--primary-glow);
+  color: var(--text-main);
+  transform: translateY(-4px);
+}
+
+.nav-item.active {
+  color: var(--text-main);
+}
+
+.nav-label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  opacity: 0.8;
+  transition: all 0.3s ease;
+}
+
+.nav-item.active .nav-label {
+  opacity: 1;
+  font-weight: 600;
+}
