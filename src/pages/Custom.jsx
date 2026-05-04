@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Plus, LayoutList, FileText } from 'lucide-react';
 
 const Custom = () => {
-  const [pages, setPages] = useState([
+  const [pages] = useState([
     { id: 1, title: 'Gym Routine', type: 'list' },
     { id: 2, title: 'Grocery List', type: 'list' },
     { id: 3, title: 'Project Notes', type: 'text' }

@@ -1,23 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import { getDailyVerse } from '../utils/verses';
 import { CheckCircle2, Clock, Circle } from 'lucide-react';
-import { useTasks } from '../state/TaskContext';
+import { useTasks } from '../state/useTasks';
+import { compareTasksForList, getLocalTodayKey, matchesFilter } from '../utils/taskView';
 import '../styles/Home.css';
 
 const Home = () => {
-  const [verse, setVerse] = useState({ text: '', reference: '' });
   const { tasks, toggleTask } = useTasks();
 
-  useEffect(() => {
-    setVerse(getDailyVerse());
-  }, []);
+  const verse = useMemo(() => getDailyVerse(), []);
 
-  const today = new Date().toISOString().split('T')[0];
-  
-  const todayTasks = tasks.filter(task => {
-    if (!task.dueDate) return true; // Show tasks without due date on home for now
-    return task.dueDate.startsWith(today);
-  });
+  const todayKey = getLocalTodayKey();
+
+  const todayTasks = useMemo(() => {
+    return tasks
+      .filter((t) => matchesFilter(t, 'today', todayKey))
+      .slice()
+      .sort((a, b) => compareTasksForList(a, b, todayKey));
+  }, [tasks, todayKey]);
 
   const completedCount = todayTasks.filter(t => t.completed).length;
   const pendingCount = todayTasks.length - completedCount;

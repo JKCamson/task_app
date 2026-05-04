@@ -1,4 +1,3 @@
-import React from 'react';
 import { Smartphone, Clock, AlertTriangle } from 'lucide-react';
 
 const ScreenTime = () => {

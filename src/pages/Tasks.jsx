@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Plus, Trash2, Circle, CheckCircle2, Calendar as CalIcon, Wand2, Clock, Repeat, Edit2, X, Save } from 'lucide-react';
-import { useTasks } from '../state/TaskContext';
+import { useTasks } from '../state/useTasks';
+import { compareTasksForList, getLocalTodayKey, matchesFilter } from '../utils/taskView';
 import '../styles/Tasks.css';
 
 const Tasks = () => {
@@ -16,7 +17,25 @@ const Tasks = () => {
   const [editingId, setEditingId] = useState(null);
   const [editFields, setEditFields] = useState({});
 
-  const today = new Date().toISOString().split('T')[0];
+  const todayKey = getLocalTodayKey();
+
+  const [filter, setFilter] = useState('all');
+
+  const { filteredTasks, counts } = useMemo(() => {
+    const nextCounts = { all: tasks.length, today: 0, upcoming: 0, completed: 0 };
+    for (const t of tasks) {
+      if (matchesFilter(t, 'today', todayKey)) nextCounts.today += 1;
+      if (matchesFilter(t, 'upcoming', todayKey)) nextCounts.upcoming += 1;
+      if (matchesFilter(t, 'completed', todayKey)) nextCounts.completed += 1;
+    }
+
+    const nextFiltered = tasks
+      .filter((t) => matchesFilter(t, filter, todayKey))
+      .slice()
+      .sort((a, b) => compareTasksForList(a, b, todayKey));
+
+    return { filteredTasks: nextFiltered, counts: nextCounts };
+  }, [filter, tasks, todayKey]);
 
   const handleAdd = (e) => {
     e.preventDefault();
@@ -105,7 +124,7 @@ const Tasks = () => {
         <h1 className="text-gradient">My Tasks</h1>
         <button 
           className="btn-icon" 
-          onClick={() => loadTemplate(dueDate || today)} 
+          onClick={() => loadTemplate(dueDate || todayKey)} 
           title="Load Daily Template"
           style={{ color: 'var(--primary)', border: '1px solid var(--primary-glow)' }}
         >
@@ -114,13 +133,45 @@ const Tasks = () => {
         </button>
       </header>
 
+      <div className="task-filters">
+        <button
+          type="button"
+          className={`filter-chip ${filter === 'all' ? 'active' : ''}`}
+          onClick={() => setFilter('all')}
+        >
+          All <span className="filter-count">{counts.all}</span>
+        </button>
+        <button
+          type="button"
+          className={`filter-chip ${filter === 'today' ? 'active' : ''}`}
+          onClick={() => setFilter('today')}
+          title="Overdue + due today + unscheduled"
+        >
+          Today <span className="filter-count">{counts.today}</span>
+        </button>
+        <button
+          type="button"
+          className={`filter-chip ${filter === 'upcoming' ? 'active' : ''}`}
+          onClick={() => setFilter('upcoming')}
+        >
+          Upcoming <span className="filter-count">{counts.upcoming}</span>
+        </button>
+        <button
+          type="button"
+          className={`filter-chip ${filter === 'completed' ? 'active' : ''}`}
+          onClick={() => setFilter('completed')}
+        >
+          Completed <span className="filter-count">{counts.completed}</span>
+        </button>
+      </div>
+
       {renderTaskForm()}
 
       <div className="task-list">
-        {tasks.length === 0 ? (
+        {filteredTasks.length === 0 ? (
           <p style={{ textAlign: 'center', color: 'var(--text-muted)', marginTop: '2rem' }}>No tasks yet.</p>
         ) : (
-          tasks.map(task => {
+          filteredTasks.map(task => {
             if (editingId === task.id) {
               return <div key={task.id} style={{ marginBottom: '0.5rem' }}>{renderTaskForm(true, task.id)}</div>;
             }
@@ -135,7 +186,7 @@ const Tasks = () => {
                   <span className="task-title">{task.title}</span>
                   <div className="task-meta" style={{ display: 'flex', gap: '0.75rem', fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
                     {task.dueDate && (
-                      <span style={{ color: task.dueDate < today && !task.completed ? 'var(--danger)' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                      <span style={{ color: task.dueDate < todayKey && !task.completed ? 'var(--danger)' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
                         <CalIcon size={12} /> {task.dueDate}
                       </span>
                     )}

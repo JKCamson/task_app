@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useTasks } from '../state/TaskContext';
+import { useTasks } from '../state/useTasks';
 
 export const useNotifications = () => {
   const { tasks, markNotified } = useTasks();

@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { format, addDays, startOfWeek, isSameDay } from 'date-fns';
 import { ChevronLeft, ChevronRight, CheckCircle2, Circle } from 'lucide-react';
-import { useTasks } from '../state/TaskContext';
+import { useTasks } from '../state/useTasks';
 import '../styles/Calendar.css';
 
 const Calendar = () => {

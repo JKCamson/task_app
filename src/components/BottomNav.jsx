@@ -1,4 +1,3 @@
-import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { Home, CheckSquare, Calendar, MessageSquare, Activity } from 'lucide-react';
 import '../styles/BottomNav.css';
